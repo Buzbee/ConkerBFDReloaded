@@ -1,5 +1,7 @@
 <p align="center"><img src="docs/logo.png" alt="Conker's Bad Fur Day: Reloaded" width="100%"></p>
 
+Unofficial fork of Conker's Bad Fur Day: Reloaded 1.4.7 with experimental stereoscopic 3D. Not made or supported by the original author. No ROM file is included; you need your own US ROM. Licensed under GPL-3.0 as a whole (see the license files).
+
 # Conker's Bad Fur Day: Reloaded
 
 Conker's Bad Fur Day: Reloaded is a native PC port of Conker's Bad Fur Day for Windows and Linux. The N64
