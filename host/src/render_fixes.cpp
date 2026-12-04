@@ -21,6 +21,9 @@
 
 #include "recomp.h"
 
+// stereo.cpp: whether the played camera is parked, which marks a scripted scene.
+extern bool conker_stereo_play_camera_frozen;
+
 // func_151408A4 at 0x15140DB4, just after it compared the depths: $t3 is the light's depth
 // ($t8) less the sample's ($a2), $a0 the raw sample. Zero passes the test.
 extern "C" void conker_light_glow_depth(uint8_t* rdram, recomp_context* ctx) {
@@ -32,6 +35,24 @@ extern "C" void conker_light_glow_depth(uint8_t* rdram, recomp_context* ctx) {
 // flag, since the level and sky are meant to cover the screen; where they don't (such as with
 // the mouse camera in a wall), the last frame's picture repeated. Clear every frame.
 extern "C" void conker_frame_clear(uint8_t* rdram, recomp_context* ctx) {
+    // Stereoscopy. This runs as each frame's display list starts. The game's mode marks
+    // the opening's cutscene sequence (D_800BE9F0: 0x21 from the first cutscene through
+    // the keyhole, 0x1D in the Cock and Plucker): there the played camera and the world's
+    // objects sit parked while a camera of the scene's own draws the picture, so the
+    // game's sprite depths belong to that parked world (stereo.cpp sends the flag to RT64).
+    {
+        constexpr uint32_t game_mode_pointer = 0x800BE9F0;
+        constexpr uint32_t game_mode_intro_movie = 0x21;
+        // Mode 0x1D is also free roam inside the pub, where the played camera is live.
+        // D_800C35EA is 1 while a cutscene or scripted section plays, which separates them.
+        constexpr uint32_t game_mode_pub = 0x1D;
+        constexpr uint32_t section_playing_pointer = 0x800C35EA;
+        const uint32_t game_mode = (uint32_t)MEM_W(0, (gpr)(int32_t)game_mode_pointer);
+        const bool section_playing = MEM_BU(0, (gpr)(int32_t)section_playing_pointer) == 1;
+        conker_stereo_play_camera_frozen = (game_mode == game_mode_intro_movie) ||
+            ((game_mode == game_mode_pub) && section_playing);
+    }
+
     // TEMP-DEBUG: CONKER_NO_FRAME_CLEAR leaves the game's own choice, to compare.
     static const bool disabled = SDL_getenv("CONKER_NO_FRAME_CLEAR") != nullptr;
     if (!disabled) {

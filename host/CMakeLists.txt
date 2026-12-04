@@ -77,6 +77,7 @@ add_executable(ConkerBFDReloaded
     src/look_aim.cpp
     src/move_shoot.cpp
     src/rumble.cpp
+    src/stereo.cpp
     src/interpolation.cpp
     src/scene_fixes.cpp
     src/sound_mix.cpp
